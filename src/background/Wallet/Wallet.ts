@@ -121,6 +121,7 @@ import type { Credentials, SessionCredentials } from '../account/Credentials';
 import { isSessionCredentials } from '../account/Credentials';
 import { lastUsedAddressStore } from '../user-activity';
 import { transactionService } from '../transactions/TransactionService';
+import { searchStore } from '../search/SearchStore';
 import { toEthersWallet } from './helpers/toEthersWallet';
 import { maskWallet, maskWalletGroup, maskWalletGroups } from './helpers/mask';
 import type { PendingWallet, WalletRecord } from './model/types';
@@ -853,6 +854,33 @@ export class Wallet {
   }: WalletMethodParams): Promise<ReturnType<typeof Model.getPreferences>> {
     this.verifyInternalOrigin(context);
     return Model.getPreferences(this.record);
+  }
+
+  async getSearchHistory({ context }: WalletMethodParams): Promise<string[]> {
+    this.verifyInternalOrigin(context);
+    await searchStore.ready();
+    return searchStore.getSearchHistory();
+  }
+
+  async addRecentSearch({
+    context,
+    params: { fungibleId },
+  }: WalletMethodParams<{ fungibleId: string }>) {
+    this.verifyInternalOrigin(context);
+    searchStore.addRecentSearch(fungibleId);
+  }
+
+  async clearSearchHistory({ context }: WalletMethodParams) {
+    this.verifyInternalOrigin(context);
+    searchStore.clearSearchHistory();
+  }
+
+  async removeRecentSearch({
+    context,
+    params: { fungibleId },
+  }: WalletMethodParams<{ fungibleId: string }>) {
+    this.verifyInternalOrigin(context);
+    searchStore.removeRecentSearch(fungibleId);
   }
 
   /** bound to instance */
